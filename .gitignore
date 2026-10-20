@@ -1,0 +1,33 @@
+# Operating-system metadata
+.DS_Store
+__MACOSX/
+._*
+Thumbs.db
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Local Python environments
+.venv/
+venv/
+env/
+
+# Local editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Generated training artifacts
+outputs/
+checkpoints/
+runs/
+*.log
