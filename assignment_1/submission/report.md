@@ -117,27 +117,6 @@ For numerical stability, subtract the maximum logit before softmax exponentiatio
 and clip probabilities to $[10^{-12},1]$ in cross-entropy computations. These
 avoid exponential overflow, $\log 0$, and division by zero.
 
-### Why the plain run stops at 88%
-
-Training and test accuracy are both 88%,
-and loss is still decreasing at epoch 1,500. To check whether optimization is
-limiting progress, keep the same raw 800 training samples, seed-42 weights,
-$2\rightarrow20\rightarrow2$ architecture, and full-batch GD. Change only
-learning rate or update count, using training metrics for this diagnostic:
-
-| Learning rate | Full-batch updates | Training accuracy | Training CE |
-| --- | --- | --- | --- |
-| 0.01 | 1,500 | 88% | 0.224251 |
-| 0.01 | 10,000 | 98.125% | 0.070406 |
-| 0.1 | 1,500 | 99.5% | 0.036657 |
-
-![Plain MLP optimization diagnostic: training accuracy and loss](assets/mlp_plain_diagnostic.png)
-
-The same network learns substantially better with more updates or a larger
-step. The 88% result therefore indicates incomplete optimization under the
-required settings, rather than an accuracy ceiling imposed by 20 hidden units.
-The small train/test gap also does not suggest overfitting as the main issue.
-
 ### Tasks 2 and 3: Plain required run
 
 Generate 1,000 `make_moons(noise=0.1)` points and randomly split them 80/20
@@ -160,6 +139,27 @@ $p(y=1\mid x_1,x_2)=0.5$ contour with Matplotlib. The ReLU MLP gives a
 piecewise-linear boundary. For standardized models, transform grid inputs with
 the training-set scaler before prediction, while plotting the contour and data
 in their original coordinates.
+
+### Why the plain run stops at 88%
+
+Training and test accuracy are both 88%,
+and loss is still decreasing at epoch 1,500. To check whether optimization is
+limiting progress, keep the same raw 800 training samples, seed-42 weights,
+$2\rightarrow20\rightarrow2$ architecture, and full-batch GD. Change only
+learning rate or update count, using training metrics for this diagnostic:
+
+| Learning rate | Full-batch updates | Training accuracy | Training CE |
+| --- | --- | --- | --- |
+| 0.01 | 1,500 | 88% | 0.224251 |
+| 0.01 | 10,000 | 98.125% | 0.070406 |
+| 0.1 | 1,500 | 99.5% | 0.036657 |
+
+![Plain MLP optimization diagnostic: training accuracy and loss](assets/mlp_plain_diagnostic.png)
+
+The same network learns substantially better with more updates or a larger
+step. The 88% result therefore indicates incomplete optimization under the
+required settings, rather than an accuracy ceiling imposed by 20 hidden units.
+The small train/test gap also does not suggest overfitting as the main issue.
 
 ### Training improvements
 
