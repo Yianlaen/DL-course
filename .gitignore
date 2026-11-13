@@ -31,7 +31,20 @@ outputs/
 checkpoints/
 runs/
 *.log
+*.pt
+*.pth
+*.ckpt
+
+# Archives are kept locally; extracted assignment sources are versioned
+*.zip
+
+# Labs are local reference material only
+/labs/
+/lab[0-9]*/
+/lab_[0-9]*/
 
 # Regenerated assignment data and figures
 /assignment_1/submission/data/
 /assignment_1/submission/assets/
+/assignment_2/**/data/
+/assignment_2/**/assets/
