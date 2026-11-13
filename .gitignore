@@ -38,10 +38,11 @@ runs/
 # Archives are kept locally; extracted assignment sources are versioned
 *.zip
 
-# Labs are local reference material only
+# Labs and lecture slides are local reference material only
 /labs/
 /lab[0-9]*/
 /lab_[0-9]*/
+/lecture/
 
 # Regenerated assignment data and figures
 /assignment_1/submission/data/

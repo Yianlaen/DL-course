@@ -71,9 +71,16 @@ metadata is omitted.
 
 ### Part II: PyTorch CNN (30 points)
 
-1. Obtain the Week 8 CNN lecture's final slides before defining the required
-   reduced VGG architecture. Neither the assignment archive nor the labs
-   specify that exact layer sequence; do not substitute a guessed VGG variant.
+The required reduced VGG architecture is specified on pages 90–92 of
+[the CNN lecture slides](../lecture/week_7_lesson_7_slides_v2.pdf#page=90).
+Although the filename says Week 7 and the assignment brief refers to Week 8,
+these pages explicitly describe the second assignment's CNN. The slides label
+it "Part 1 CNN"; it corresponds to Part II in the assignment brief.
+The deck is stored locally under `lecture/`, which is ignored by Git.
+
+1. Follow the layer sequence below. Page 91 specifies that **every convolution
+   block is `Conv2d -> BatchNorm2d -> ReLU`**. Page 92 says to use default
+   PyTorch parameters whenever a setting is not specified.
 2. Complete `cnn_model.py` and `train_cnn.py`, documenting every layer's
    parameters and tensor dimensions from `[B, 3, 32, 32]` to `[B, 10]` logits.
 3. Use CIFAR-10, mini-batch training, Adam's default learning rate, and PyTorch's
@@ -86,6 +93,34 @@ metadata is omitted.
    disabled during evaluation. Plot loss and accuracy in a notebook, analyze
    overfitting, and compare against the Part I CIFAR-10 MLP using consistent
    evaluation data. Distinguish optimizer steps from complete dataset epochs.
+
+For CIFAR-10 inputs, the complete shape progression is:
+
+| Slide layer | Operation | Channels / features | Kernel, stride, padding | Output shape |
+| --- | --- | --- | --- | --- |
+| Input | RGB image batch | 3 | — | `[B, 3, 32, 32]` |
+| 1 | Conv + BatchNorm + ReLU | 3 -> 64 | 3, 1, 1 | `[B, 64, 32, 32]` |
+| 2 | MaxPool2d | 64 | 3, 2, 1 | `[B, 64, 16, 16]` |
+| 3 | Conv + BatchNorm + ReLU | 64 -> 128 | 3, 1, 1 | `[B, 128, 16, 16]` |
+| 4 | MaxPool2d | 128 | 3, 2, 1 | `[B, 128, 8, 8]` |
+| 5 | Conv + BatchNorm + ReLU | 128 -> 256 | 3, 1, 1 | `[B, 256, 8, 8]` |
+| 6 | Conv + BatchNorm + ReLU | 256 -> 256 | 3, 1, 1 | `[B, 256, 8, 8]` |
+| 7 | MaxPool2d | 256 | 3, 2, 1 | `[B, 256, 4, 4]` |
+| 8 | Conv + BatchNorm + ReLU | 256 -> 512 | 3, 1, 1 | `[B, 512, 4, 4]` |
+| 9 | Conv + BatchNorm + ReLU | 512 -> 512 | 3, 1, 1 | `[B, 512, 4, 4]` |
+| 10 | MaxPool2d | 512 | 3, 2, 1 | `[B, 512, 2, 2]` |
+| 11 | Conv + BatchNorm + ReLU | 512 -> 512 | 3, 1, 1 | `[B, 512, 2, 2]` |
+| 12 | Conv + BatchNorm + ReLU | 512 -> 512 | 3, 1, 1 | `[B, 512, 2, 2]` |
+| 13 | MaxPool2d | 512 | 3, 2, 1 | `[B, 512, 1, 1]` |
+| Before 14 | Flatten from dimension 1 | 512 | — | `[B, 512]` |
+| 14 | Linear | 512 -> 10 | — | `[B, 10]` |
+
+The kernel entries above mean square `3x3` kernels. This gives eight convolution
+blocks, five max-pooling layers, and one final linear layer. Keep the pooling
+settings exactly as specified, including padding 1. Pass the final logits
+directly to cross-entropy; the specified classifier has no extra hidden layer,
+dropout, or output activation. Batch normalization makes the training/evaluation
+mode switch essential for the required loss and accuracy curves.
 
 ### Part III: Manual PyTorch RNN (40 points)
 
