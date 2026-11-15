@@ -1,13 +1,12 @@
 # Assignment 2: PyTorch MLP, CNN, and RNN
 
-## Preparation status and layout
+## Files
 
-The assignment brief and starter files are unpacked. Model and training TODOs
-are intentionally unfinished; this is the baseline before implementation.
-Assignment 1 already contains completed work and remains unchanged.
+Reproduction commands: [`submission/README.md`](submission/README.md).
+Report source: [`submission/report.md`](submission/report.md).
 
-The layout follows Assignment 1: the brief is named `assignment_2.pdf`, each
-starter part has a `part_N/` folder, and training scripts use a `train_` prefix.
+`part_1/`, `part_2/`, and `part_3/` contain the supplied starters.
+`submission/src/` contains the implementations and experiment scripts.
 
 ```text
 assignment_2/
@@ -23,6 +22,14 @@ assignment_2/
     dataset.py
     vanilla_rnn.py
     train_rnn.py
+  submission/
+    src/
+    assets/              # Generated figures and measurements (ignored)
+    data/                # Downloaded/generated datasets (ignored)
+    checkpoints/         # Selected weights (ignored)
+    report.md
+    README.md
+    requirements.txt
 ```
 
 | Archive path | Repository path |
@@ -36,11 +43,7 @@ assignment_2/
 | `Part 3/vanilla_rnn.py` | `part_3/vanilla_rnn.py` |
 | `Part 3/train.py` | `part_3/train_rnn.py` |
 
-The MLP training script's local import follows its renamed model file, and
-trailing whitespace is removed. Starter logic is otherwise preserved. OS
-metadata is omitted.
-
-## How to solve it
+## Task guide
 
 ### Part I: PyTorch MLP (30 points)
 
@@ -55,19 +58,15 @@ metadata is omitted.
    random_state=42)`, an 800/200 split using `random_state=42`, architecture
    `2 -> 20 -> 2`, full-batch gradient descent at 0.01 for 1,500 epochs, and
    evaluation every 10 epochs. Match preprocessing, loss reduction, update
-   counts, and initialization. For a stronger numerical check, copy NumPy's
-   weights into PyTorch, transposing each weight matrix from
-   `[in_features, out_features]` to `[out_features, in_features]`, and compare a
-   forward pass and one gradient update before longer training. Use matching
-   floating-point precision for this check.
-4. Create a notebook showing the shared train/test points, decision boundaries,
+   counts. Both use He-normal initialization and zero biases; PyTorch uses
+   `nn.init.kaiming_normal_` with independent random draws.
+4. Generate Matplotlib figures showing the shared train/test points, decision boundaries,
    loss and accuracy curves, and final accuracies. Use distinct class colors
    and split markers. Additional synthetic datasets are encouraged.
 5. Load CIFAR-10 with `torchvision.datasets.CIFAR10` and establish a flattened
    MLP baseline (`[B, 3, 32, 32] -> [B, 3072] -> ... -> [B, 10]`). Use a
    validation split to compare architecture, optimizer, and regularization
-   choices, then report test performance. Run and explain these experiments in
-   a notebook, as required by the brief.
+   choices, then report test performance.
 
 ### Part II: PyTorch CNN (30 points)
 
@@ -85,12 +84,13 @@ The deck is stored locally under `lecture/`, which is ignored by Git.
    parameters and tensor dimensions from `[B, 3, 32, 32]` to `[B, 10]` logits.
 3. Use CIFAR-10, mini-batch training, Adam's default learning rate, and PyTorch's
    default convolutional and linear initialization for the required run.
-   The starter's `LEARNING_RATE_DEFAULT = 1e-4` conflicts with the brief's
-   instruction to use Adam's default learning rate; resolve this during
-   implementation rather than silently treating the starter value as required.
-4. Evaluate on the entire test set at each configured evaluation interval.
+   The finished trainer uses Adam's default 0.001 rather than the starter's
+   `LEARNING_RATE_DEFAULT = 1e-4`, following the assignment brief.
+4. Evaluate the full training and validation splits after each epoch and select
+   checkpoints by validation loss. Evaluate the full test set after fixing all
+   configurations, keeping it out of tuning decisions.
    Use `model.train()` during training and `model.eval()` with gradients
-   disabled during evaluation. Plot loss and accuracy in a notebook, analyze
+   disabled during evaluation. Plot loss and accuracy with Matplotlib, analyze
    overfitting, and compare against the Part I CIFAR-10 MLP using consistent
    evaluation data. Distinguish optimizer steps from complete dataset epochs.
 
@@ -132,11 +132,9 @@ mode switch essential for the required loss and accuracy curves.
    `h_t = tanh(x_t W_xh + h_(t-1) W_hh + b_h)`, starting from zeros, then
    `logits = h_last W_hy + b_y`. Do not use `nn.RNN` or `nn.LSTM`. Return
    `[B, 10]` logits and compute cross-entropy only for the final target digit.
-3. Choose a consistent input representation. The starter defaults to scalar
-   digits (`input_dim=1`); reshape a batch from `[B, T-1]` to `[B, T-1, 1]`.
-   One-hot input is an optional, separately documented variant with
-   `input_dim=10`. Allocate the hidden state from the actual batch size and
-   input device/dtype, and reset it between independent palindromes.
+3. Encode every input digit as a ten-dimensional one-hot vector, giving
+   `[B, T-1, 10]` inputs and `input_dim=10`. Initialize the hidden state using
+   the actual batch size and input device/dtype, and reset it between palindromes.
 4. Use RMSprop and automatic differentiation. Each step should zero gradients,
    run the forward pass, backpropagate, clip gradients, and update parameters.
    Review the starter's legacy `clip_grad_norm` call when implementing it, and
@@ -145,18 +143,11 @@ mode switch essential for the required loss and accuracy curves.
    near-perfect accuracy. Then train fresh models over increasing lengths
    under a documented, comparable training budget. Evaluate on separate
    generated examples, record multiple seeds where practical, and plot
-   accuracy against **full palindrome length** in a notebook. Discuss the
+   accuracy against **full palindrome length** with Matplotlib. Discuss the
    10-class chance baseline (10%), vanishing/exploding gradients, and the need
    to remember the first digit until the final prediction.
 
 ### Report and reproducibility
-
-Follow Assignment 1's separation between starter material and finished work.
-When implementation begins, prepare a self-contained `submission/` directory
-with `src/`, experiment notebooks, a report, dependency information, and run
-instructions. Keep generated datasets in `data/`, plots and metrics in
-`assets/`, and model weights in `checkpoints/`; these are ignored by Git.
-The notebooks themselves should remain versioned.
 
 The report must include model structures and layer parameters, input/output
 shapes and intermediate matrix dimensions, training procedures, and analysis
@@ -165,10 +156,10 @@ hyperparameters, hardware, and selection criteria. Reuse the completed NumPy
 code without modifying Assignment 1, and include the necessary NumPy modules
 inside the final submission so it does not depend on a sibling assignment.
 
-Package the finished work as `<studentnumber>_assignment2.zip`. Include all code
-and notebooks needed to reproduce the results; embed report figures and provide
-explicit regeneration commands for any omitted artifacts. The brief carries a
-2025 deadline; consult the current course instructions for an applicable date.
+Package `report.pdf`, `src/`, `requirements.txt`, and the submission README as
+`<studentnumber>_assignment2.zip`. Embed figures in the compiled PDF. Keep the
+Markdown source, `assets/`, `data/`, and `checkpoints/` locally; they are omitted
+from the submission. The README provides commands to regenerate the outputs.
 
 ## Labs 9 and 10: local references
 
