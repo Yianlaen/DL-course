@@ -50,5 +50,6 @@ runs/
 /assignment_2/**/data/
 /assignment_2/**/assets/
 /assignment_3/**/data/
+/assignment_3/**/MNIST/
 /assignment_3/**/assets/
 /assignment_3/**/images/
